@@ -47,7 +47,7 @@ router.post("/", authMiddleware, async (req, res) => {
 // ✅ Get all 'sale' products
 router.get("/sale", async (req, res) => {
   try {
-    const products = await Product.find({ category: "sale" }).sort({ createdAt: -1 }).populate("user", "name regno phone");;
+    const products = await Product.find({ category: "sale", isSold: false  }).sort({ createdAt: -1 }).populate("user", "name regno phone");;
     res.json(products);
   } catch (err) {
     res.status(500).json({ error: "Error fetching products" });
@@ -57,7 +57,7 @@ router.get("/sale", async (req, res) => {
 router.get("/lost", async (req, res) => {
   try {
     // Populate the 'user' field with name, regno, and phone
-    const products = await Product.find({ category: "lost" })
+    const products = await Product.find({ category: "lost", isSold: false  })
       .sort({ createdAt: -1 })
       .populate("user", "name regno phone"); // <-- important!
 
