@@ -6,9 +6,9 @@ const productSchema = new mongoose.Schema({
   description: String,
   price: Number,
   category: { type: String, enum: ["sale", "lost"], default: "sale" },
-  imageUrl: String,
+  imagePath: String, // Changed from imageUrl to imagePath
   user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-  isSold: { type: Boolean, default: false }, 
+  isSold: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now }
 });
 

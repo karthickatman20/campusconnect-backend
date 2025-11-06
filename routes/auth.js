@@ -8,9 +8,7 @@ const jwt = require("jsonwebtoken");
 // ========================
 router.post("/register", async (req, res) => {
   try {
-
-    const { name, regno, email, address, phone, password } = req.body;
-     console.log("Received body:", req.body);
+    const { name, regno, email, address, phone, role, password } = req.body;
 
     // Check if user already exists
     const existingUser = await User.findOne({ email });
@@ -19,25 +17,25 @@ router.post("/register", async (req, res) => {
     }
 
     // Create and save new user
-    const user = new User({ name, regno, email, address, phone, password });
+    const user = new User({ name, regno, email, address, phone, role, password });
     await user.save();
 
     // Generate JWT token
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
       expiresIn: "7d",
     });
 
     res.status(201).json({
       message: "User registered successfully",
       token,
-      username: user.name,
-       user: {
+      user: {
         _id: user._id,
         name: user.name,
         regno: user.regno,
         email: user.email,
         address: user.address,
         phone: user.phone,
+        role: user.role
       },
     });
   } catch (err) {
@@ -62,14 +60,13 @@ router.post("/login", async (req, res) => {
     if (!isMatch) return res.status(400).json({ error: "Invalid password" });
 
     // Generate JWT token
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
       expiresIn: "7d",
     });
 
     res.json({
       message: "Login successful",
       token,
-      username: user.name,
       user: {
         _id: user._id,
         name: user.name,
@@ -77,6 +74,7 @@ router.post("/login", async (req, res) => {
         email: user.email,
         address: user.address,
         phone: user.phone,
+        role: user.role
       },
     });
   } catch (err) {
@@ -84,6 +82,5 @@ router.post("/login", async (req, res) => {
     res.status(500).json({ error: "Server error during login" });
   }
 });
-
 
 module.exports = router;

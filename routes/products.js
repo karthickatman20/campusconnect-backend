@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 const Product = require("../models/Product");
 const jwt = require("jsonwebtoken");
+const multer = require('multer');
+const path = require('path');
 
 // ✅ Middleware to verify token
 const authMiddleware = (req, res, next) => {
@@ -18,10 +20,37 @@ const authMiddleware = (req, res, next) => {
   }
 };
 
+// Configure multer storage
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    let folder = 'sell_images'; // default folder
+    if (req.body.category === 'lost') {
+      folder = 'lost_images';
+    }
+    cb(null, `uploads/${folder}`);
+  },
+  filename: function (req, file, cb) {
+    // Generate unique filename
+    const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1E9) + path.extname(file.originalname);
+    cb(null, uniqueName);
+  }
+});
+
+const upload = multer({ 
+  storage: storage,
+  limits: {
+    fileSize: 10 * 1024 * 1024 // 10MB limit
+  }
+});
+
 // ✅ Create a product (Sell / Lost)
-router.post("/", authMiddleware, async (req, res) => {
+router.post("/", authMiddleware, upload.single('image'), async (req, res) => {
   try {
-    const { title, description, price, imageUrl, category } = req.body;
+    const { title, description, price, category } = req.body;
+    
+    if (!req.file) {
+      return res.status(400).json({ error: "Image is required" });
+    }
 
     if (!title || !category) {
       return res.status(400).json({ error: "Title and category are required" });
@@ -30,14 +59,21 @@ router.post("/", authMiddleware, async (req, res) => {
     const product = new Product({
       title,
       description,
-      price,
-      imageUrl,
+      price: price || 0,
       category,
+      imagePath: req.file.path, // Store the file path
       user: req.userId,
     });
 
     await product.save();
-    res.status(201).json({ message: "Product created successfully", product });
+    
+    // Populate user info for response
+    await product.populate("user", "name phone");
+    
+    res.status(201).json({ 
+      message: "Product created successfully", 
+      product 
+    });
   } catch (err) {
     console.error("Error creating product:", err);
     res.status(500).json({ error: "Server error while creating product" });
@@ -53,6 +89,7 @@ router.get("/sale", async (req, res) => {
     res.status(500).json({ error: "Error fetching products" });
   }
 });
+
 // ✅ Get all 'lost' products with user info
 router.get("/lost", async (req, res) => {
   try {
