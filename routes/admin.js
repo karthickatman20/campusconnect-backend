@@ -32,10 +32,10 @@ const adminMiddleware = (req, res, next) => {
 // USER MANAGEMENT ROUTES
 // ========================
 
-// Get all users
+// Get all users (ONLY STUDENTS - exclude admins)
 router.get("/users", adminMiddleware, async (req, res) => {
   try {
-    const users = await User.find().select("-password").sort({ createdAt: -1 });
+    const users = await User.find({ role: 'student' }).select("-password").sort({ createdAt: -1 });
     res.json({ users });
   } catch (err) {
     console.error("Error fetching users:", err);
@@ -131,6 +131,23 @@ router.get("/products", adminMiddleware, async (req, res) => {
   } catch (err) {
     console.error("Error fetching products:", err);
     res.status(500).json({ error: "Server error while fetching products" });
+  }
+});
+
+// Get single product
+router.get("/products/:id", adminMiddleware, async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id)
+      .populate("user", "name email");
+    
+    if (!product) {
+      return res.status(404).json({ error: "Product not found" });
+    }
+
+    res.json({ product });
+  } catch (err) {
+    console.error("Error fetching product:", err);
+    res.status(500).json({ error: "Server error while fetching product" });
   }
 });
 
@@ -248,6 +265,20 @@ router.get("/admins", adminMiddleware, async (req, res) => {
   } catch (err) {
     console.error("Error fetching admins:", err);
     res.status(500).json({ error: "Server error while fetching admins" });
+  }
+});
+
+// Get single admin
+router.get("/admins/:id", adminMiddleware, async (req, res) => {
+  try {
+    const admin = await User.findById(req.params.id).select("-password");
+    if (!admin || admin.role !== 'admin') {
+      return res.status(404).json({ error: "Admin not found" });
+    }
+    res.json({ admin });
+  } catch (err) {
+    console.error("Error fetching admin:", err);
+    res.status(500).json({ error: "Server error while fetching admin" });
   }
 });
 
