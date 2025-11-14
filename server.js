@@ -19,6 +19,14 @@ app.use(express.urlencoded({ limit: "10mb", extended: true }));
 
 // Serve static files from uploads folder
 app.use('/uploads', express.static('uploads'));
+// Test endpoint to verify server is working
+app.get("/api/debug", (req, res) => {
+  res.json({ 
+    message: "Server is working!",
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || 'development'
+  });
+});
 
 // Routes
 const authRoutes = require("./routes/auth");

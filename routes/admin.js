@@ -67,11 +67,20 @@ router.put("/users/:id", adminMiddleware, async (req, res) => {
       return res.status(404).json({ error: "User not found" });
     }
 
+    // Validate address structure
+    if (!address || !address.doorNo || !address.street || !address.area) {
+      return res.status(400).json({ error: "Complete address information is required" });
+    }
+
     // Update user fields
     user.name = name;
     user.regno = regno;
     user.email = email;
-    user.address = address;
+    user.address = {
+      doorNo: address.doorNo,
+      street: address.street,
+      area: address.area
+    };
     user.phone = phone;
     user.role = role;
 
@@ -292,11 +301,20 @@ router.put("/admins/:id", adminMiddleware, async (req, res) => {
       return res.status(404).json({ error: "Admin not found" });
     }
 
+    // Validate address structure
+    if (!address || !address.doorNo || !address.street || !address.area) {
+      return res.status(400).json({ error: "Complete address information is required" });
+    }
+
     // Update admin fields
     admin.name = name;
     admin.regno = regno;
     admin.email = email;
-    admin.address = address;
+    admin.address = {
+      doorNo: address.doorNo,
+      street: address.street,
+      area: address.area
+    };
     admin.phone = phone;
 
     await admin.save();
